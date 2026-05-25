@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Advanced To-Do App</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      font-family:'Poppins',sans-serif;
+    }
+
+    body{
+      min-height:100vh;
+      background:linear-gradient(135deg,#141e30,#243b55);
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      padding:20px;
+      overflow-x:hidden;
+    }
+
+    .container{
+      width:100%;
+      max-width:650px;
+      background:rgba(255,255,255,0.12);
+      backdrop-filter:blur(18px);
+      border:1px solid rgba(255,255,255,0.2);
+      border-radius:25px;
+      padding:30px;
+      box-shadow:0 10px 40px rgba(0,0,0,0.4);
+      animation:fadeIn 1s ease;
+    }
+
+    @keyframes fadeIn{
+      from{
+        opacity:0;
+        transform:translateY(30px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .title{
+      text-align:center;
+      color:white;
+      font-size:35px;
+      font-weight:700;
+      margin-bottom:25px;
+    }
+
+    .input-box{
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+
+    .input-box input{
+      padding:15px;
+      border:none;
+      outline:none;
+      border-radius:15px;
+      background:rgba(255,255,255,0.15);
+      color:white;
+      font-size:16px;
+      border:1px solid rgba(255,255,255,0.2);
+    }
+
+    .input-box input::placeholder{
+      color:#ddd;
+    }
+
+    .add-btn{
+      padding:15px;
+      border:none;
+      border-radius:15px;
+      background:linear-gradient(45deg,#00c6ff,#0072ff);
+      color:white;
+      font-size:18px;
+      font-weight:600;
+      cursor:pointer;
+      transition:0.3s;
+    }
+
+    .add-btn:hover{
+      transform:scale(1.03);
+      box-shadow:0 5px 20px rgba(0,114,255,0.5);
+    }
+
+    .task-container{
+      margin-top:30px;
+    }
+
+    .task{
+      background:rgba(255,255,255,0.15);
+      border:1px solid rgba(255,255,255,0.15);
+      border-radius:18px;
+      padding:18px;
+      margin-bottom:18px;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:15px;
+      transition:0.4s;
+      animation:slideUp 0.5s ease;
+    }
+
+    @keyframes slideUp{
+      from{
+        opacity:0;
+        transform:translateY(20px);
+      }
+      to{
+        opacity:1;
+        transform:translateY(0);
+      }
+    }
+
+    .task:hover{
+      transform:translateY(-3px);
+      background:rgba(255,255,255,0.2);
+    }
+
+    .task.completed{
+      opacity:0.7;
+      background:rgba(0,255,150,0.18);
+    }
+
+    .task.completed h3{
+      text-decoration:line-through;
+    }
+
+    .task-info{
+      flex:1;
+    }
+
+    .task-info h3{
+      color:white;
+      font-size:20px;
+      margin-bottom:5px;
+    }
+
+    .task-info p{
+      color:#ddd;
+      font-size:14px;
+    }
+
+    .buttons{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+
+    .buttons button{
+      border:none;
+      padding:10px 14px;
+      border-radius:10px;
+      color:white;
+      cursor:pointer;
+      font-weight:500;
+      transition:0.3s;
+    }
+
+    .buttons button:hover{
+      transform:scale(1.05);
+    }
+
+    .complete{
+      background:#00b894;
+    }
+
+    .edit{
+      background:#f39c12;
+    }
+
+    .delete{
+      background:#e74c3c;
+    }
+
+    .stats{
+      margin-top:20px;
+      display:flex;
+      justify-content:space-between;
+      color:white;
+      font-size:15px;
+      background:rgba(255,255,255,0.1);
+      padding:15px;
+      border-radius:15px;
+    }
+
+    .empty{
+      text-align:center;
+      color:#ddd;
+      margin-top:20px;
+      font-size:17px;
+    }
+
+    @media(max-width:600px){
+
+      .task{
+        flex-direction:column;
+        align-items:flex-start;
+      }
+
+      .buttons{
+        width:100%;
+        justify-content:space-between;
+      }
+
+      .title{
+        font-size:28px;
+      }
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+
+    <h1 class="title">✨ Smart To-Do App</h1>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Enter your task...">
+
+      <input type="datetime-local" id="taskTime">
+
+      <button class="add-btn" onclick="addTask()">
+        + Add Task
+      </button>
+    </div>
+
+    <div class="stats">
+      <span>Total Tasks: <b id="totalTasks">0</b></span>
+      <span>Completed: <b id="completedTasks">0</b></span>
+    </div>
+
+    <div class="task-container" id="taskContainer">
+      <div class="empty">No tasks added yet 🚀</div>
+    </div>
+
+  </div>
+
+<script>
+
+  let tasks = [];
+
+  function addTask(){
+
+    const taskInput = document.getElementById("taskInput");
+    const taskTime = document.getElementById("taskTime");
+
+    const text = taskInput.value.trim();
+    const time = taskTime.value;
+
+    if(text === ""){
+      alert("Please enter a task!");
+      return;
+    }
+
+    const task = {
+      id: Date.now(),
+      text:text,
+      time:time,
+      completed:false
+    };
+
+    tasks.push(task);
+
+    taskInput.value = "";
+    taskTime.value = "";
+
+    renderTasks();
+  }
+
+  function renderTasks(){
+
+    const taskContainer = document.getElementById("taskContainer");
+
+    if(tasks.length === 0){
+      taskContainer.innerHTML = `
+        <div class="empty">No tasks added yet 🚀</div>
+      `;
+      updateStats();
+      return;
+    }
+
+    taskContainer.innerHTML = "";
+
+    tasks.forEach(task => {
+
+      const taskDiv = document.createElement("div");
+
+      taskDiv.className = task.completed
+        ? "task completed"
+        : "task";
+
+      taskDiv.innerHTML = `
+
+        <div class="task-info">
+          <h3>${task.text}</h3>
+
+          <p>
+            ⏰ ${
+              task.time
+              ? new Date(task.time).toLocaleString()
+              : "No Date & Time"
+            }
+          </p>
+        </div>
+
+        <div class="buttons">
+
+          <button class="complete"
+            onclick="toggleTask(${task.id})">
+
+            ${task.completed ? "Undo" : "Complete"}
+
+          </button>
+
+          <button class="edit"
+            onclick="editTask(${task.id})">
+
+            Edit
+
+          </button>
+
+          <button class="delete"
+            onclick="deleteTask(${task.id})">
+
+            Delete
+
+          </button>
+
+        </div>
+
+      `;
+
+      taskContainer.appendChild(taskDiv);
+
+    });
+
+    updateStats();
+  }
+
+  function toggleTask(id){
+
+    tasks = tasks.map(task => {
+
+      if(task.id === id){
+        task.completed = !task.completed;
+      }
+
+      return task;
+    });
+
+    renderTasks();
+  }
+
+  function editTask(id){
+
+    const task = tasks.find(t => t.id === id);
+
+    const updatedText = prompt(
+      "Edit your task:",
+      task.text
+    );
+
+    if(updatedText !== null &&
+       updatedText.trim() !== ""){
+
+      task.text = updatedText;
+    }
+
+    renderTasks();
+  }
+
+  function deleteTask(id){
+
+    tasks = tasks.filter(task => task.id !== id);
+
+    renderTasks();
+  }
+
+  function updateStats(){
+
+    document.getElementById("totalTasks")
+      .innerText = tasks.length;
+
+    const completed =
+      tasks.filter(task => task.completed).length;
+
+    document.getElementById("completedTasks")
+      .innerText = completed;
+  }
+
+</script>
+
+</body>
+</html>
